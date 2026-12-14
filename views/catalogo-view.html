@@ -1,0 +1,72 @@
+<main class="main">
+  <div class="topbar"><div class="topbar-title"><h1>Catálogo público</h1><p>Link y QR para tus clientes</p></div></div>
+  <div class="page-content">
+    <div class="cg">
+
+      <section class="cg-panel cg-vitrina" id="catConfigCard" aria-labelledby="cgTitPub">
+        <header class="cg-head">
+          <div class="cg-head-txt">
+            <p class="cg-eyebrow">Publicación</p>
+            <h2 class="cg-title" id="cgTitPub">Lo que ve tu cliente</h2>
+            <p class="cg-lead">Nombre, descripción, categoría, fotos y si hay disponible. Nunca precios ni cantidades.</p>
+          </div>
+          <label class="cg-sw cg-sw-lg">
+            <input type="checkbox" id="catActivo" class="cg-sw-in" role="switch">
+            <span class="cg-track" aria-hidden="true"></span>
+            <span class="cg-sw-txt"><strong>Catálogo activo</strong><small><span class="cg-on">En línea para quien tenga el link</span><span class="cg-off">Apagado: el link no muestra nada</span></small></span>
+          </label>
+        </header>
+
+        <div class="cg-url">
+          <span class="cg-url-k">Link</span>
+          <code class="cg-url-v" id="catLink"></code>
+          <div class="cg-url-act">
+            <button type="button" class="cg-chip" id="catCopiar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copiar</span></button>
+            <button type="button" class="cg-chip" id="catCompartir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg><span>Compartir</span></button>
+            <button type="button" class="cg-chip" id="catVerQr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></svg><span>Ver QR</span></button>
+          </div>
+        </div>
+
+        <div class="cg-body">
+          <div class="cg-fields">
+            <label class="cg-field"><span>Nombre que verá el cliente</span><input id="catNombre" placeholder="Ej.: Mi Empresa SAC" maxlength="80" autocomplete="off"></label>
+            <label class="cg-field"><span>WhatsApp para consultas</span><span class="cg-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><input id="catWa" inputmode="tel" placeholder="51987654321" autocomplete="off"></span><small>Con código de país, sin + ni espacios.</small></label>
+          </div>
+          <details class="cg-adv">
+            <summary>Avanzado: cambiar la dirección web (opcional)</summary>
+            <label class="cg-field"><span>Dirección web de la app</span><input id="catUrl" inputmode="url" placeholder="https://www.miempresa.com" autocomplete="off"><small>Déjalo vacío: el link y el QR salen solos de la dirección donde publicaste la app (por ejemplo GitHub Pages).</small></label>
+          </details>
+        </div>
+
+        <footer class="cg-foot">
+          <div class="cg-foot-tools">
+            <button type="button" class="cg-quiet" id="catSync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>Sincronizar ahora</button>
+            <button type="button" class="cg-quiet" id="catJson" title="Copia estática para GitHub Pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 21h16"/></svg>Descargar catalogo.json</button>
+          </div>
+          <button type="button" class="btn btn-primary cg-save" id="catGuardar">Guardar cambios</button>
+        </footer>
+      </section>
+
+      <section class="cg-panel cg-prods" aria-labelledby="cgTitProd">
+        <header class="cg-ph">
+          <div class="cg-head-txt">
+            <p class="cg-eyebrow">Productos</p>
+            <h2 class="cg-title" id="cgTitProd">Fotos y visibilidad</h2>
+          </div>
+          <div class="cg-cover">
+            <div class="cg-meter" id="catMeter" role="progressbar" aria-label="Productos con foto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+            <p class="cg-stats" id="catStats"></p>
+          </div>
+        </header>
+        <div class="cg-tools">
+          <label class="cg-search"><span class="cg-sr">Buscar producto</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="catBuscar" placeholder="Buscar por nombre o código…" autocomplete="off"></label>
+          <label class="cg-select"><span class="cg-sr">Filtrar productos</span><select id="catFiltro"><option value="todos">Todos</option><option value="sinfoto">Sin foto</option><option value="oculto">No publicados</option></select></label>
+        </div>
+        <input type="file" id="catFile" accept="image/*" style="display:none">
+        <ul class="cg-list" id="catGrid"></ul>
+        <div class="cg-more"><button type="button" class="btn btn-ghost" id="catMas" style="display:none">Ver más</button></div>
+      </section>
+
+    </div>
+  </div>
+</main>
