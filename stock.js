@@ -40,8 +40,9 @@ function getDisplayStock(p) {
 }
 
 // Productos que "existen" en la vista actual: en un almacén solo se listan los que tienen cantidad ahí.
+// Un producto sin nada en ningún almacén (stock 0) sigue apareciendo en el último almacén que se le asignó (p.almPrincipal).
 function productosEnVista() {
-  return currentWarehouse ? productsCache.filter(p => getDisplayStock(p) > 0) : productsCache;
+  return currentWarehouse ? productsCache.filter(p => getDisplayStock(p) > 0 || ((Number(p.stock) || 0) <= 0 && p.almPrincipal === currentWarehouse)) : productsCache;
 }
 
 function switchWarehouse(whId) {
@@ -299,9 +300,9 @@ function productCardHtml(p) {
   const escapedCode = escapeJsAttr(code);
   const escapedCat  = escapeJsAttr(category);
   const isChecked = (typeof selectedStockCodes !== 'undefined' && selectedStockCodes.has(code)) ? 'checked' : '';
-  const editOnclick = currentWarehouse
-    ? `openEditWarehouseQty('${escapedCode}','${escapedName}',${stock})`
-    : `openEditStock('${escapedCode}','${escapedName}','${stock}','${price}','${escapedCat}','${escapeJsAttr(desc)}')`;
+  // Mismo editor en "Todos" y en cada almacén: ahí la cantidad que se edita es la de ese almacén.
+  const editOnclick = `openEditStock('${escapedCode}','${escapedName}','${stock}','${price}','${escapedCat}','${escapeJsAttr(desc)}')`;
+  const estado = stock <= 0 ? ['out', 'Sin stock'] : stock <= 6 ? ['low', 'Stock bajo'] : ['ok', 'Disponible'];
   return `
     <div class="product-card${isChecked ? ' selected' : ''}" data-code="${escapeHtml(code)}">
       <div class="pc-top">
@@ -310,41 +311,51 @@ function productCardHtml(p) {
             onchange="onStockCheckToggle(this)" onclick="event.stopPropagation()">
         </div>
         <div class="pc-code-wrap">
-          <span class="pc-lbl">Código:</span>
           <span class="pc-code">${escapeHtml(displayProductCode(code))}</span>
+          ${origenTagHtml(p)}
         </div>
-        <button class="btn-icon-edit" title="Editar"
-          onclick="${editOnclick}">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-        </button>
-        ${_verCosto() ? `<button class="btn-icon-edit" title="Eliminar" onclick="deleteProductRow('${escapedCode}')">${ICON_DEL}</button>` : ''}
+        <span class="pc-estado ${estado[0]}"><i></i>${estado[1]}</span>
+        <div class="pc-mas-wrap">
+          <button class="btn-icon-edit pc-mas" type="button" title="Más acciones" aria-label="Más acciones" aria-haspopup="menu" aria-expanded="false" onclick="togglePcMenu(event, this)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+          <div class="pc-menu" role="menu" hidden>
+            <button type="button" role="menuitem" onclick="closePcMenus(); ${editOnclick}">Editar</button>
+            ${_verCosto() ? `<button type="button" role="menuitem" class="pc-menu-del" onclick="closePcMenus(); deleteProductRow('${escapedCode}')">Eliminar</button>` : ''}
+          </div>
+        </div>
       </div>
       <div class="pc-mid">
         <div class="pc-name-wrap">
-          <span class="pc-lbl">Prdto:</span>
-          <span class="pc-name">${escapeHtml(name)}</span>
+          <span class="pc-name">${escapeHtml(name)}</span>${desc ? `<span class="pc-desc">${escapeHtml(desc)}</span>` : ''}
         </div>
-        ${desc ? `<div class="pc-desc">${escapeHtml(desc)}</div>` : ''}
-        <div>${origenTagHtml(p)}</div>
       </div>
       <div class="pc-bot">
         <div class="pc-bot-item">
-          <span class="pc-lbl">Cantidad:</span>
-          <span class="pc-qty ${stockClass}">${stock}</span>
+          <span class="pc-lbl">Stock</span>
+          <span class="pc-qty ${stockClass}${stock <= 0 ? ' stock-out' : ''}">${stock}</span>
         </div>
         <div class="pc-bot-item">
-          <span class="pc-lbl">Precio:</span>
+          <span class="pc-lbl">Venta</span>
           <span class="pc-price">${precioHtml(price)}</span>
         </div>
-        ${costoDe(p) ? `<div class="pc-bot-item"><span class="pc-lbl">Costo:</span><span class="pc-price">S/ ${costoDe(p).toFixed(2)}</span></div>` : ''}
+        ${costoDe(p) ? `<div class="pc-bot-item"><span class="pc-lbl">Costo</span><span class="pc-price">S/ ${costoDe(p).toFixed(2)}</span></div>` : ''}
       </div>
     </div>
   `;
 }
+
+// Menú «⋯» de la tarjeta (Editar / Eliminar): se cierra al tocar fuera o al elegir una opción.
+function closePcMenus() {
+  document.querySelectorAll('.pc-menu:not([hidden])').forEach(m => { m.hidden = true; const b = m.previousElementSibling; if (b) b.setAttribute('aria-expanded', 'false'); });
+}
+function togglePcMenu(e, btn) {
+  e.stopPropagation();
+  const menu = btn.nextElementSibling, abrir = menu.hidden;
+  closePcMenus();
+  if (abrir) { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+}
+if (!window._pcMenuListo) { window._pcMenuListo = true; document.addEventListener('click', e => { if (!e.target.closest('.pc-mas-wrap')) closePcMenus(); }); }
 
 function productRowHtml(p) {
   const code = p.code || '';
@@ -359,9 +370,7 @@ function productRowHtml(p) {
   const escapedCat  = escapeJsAttr(category);
   const isChecked = (typeof selectedStockCodes !== 'undefined' && selectedStockCodes.has(code)) ? 'checked' : '';
   const showCheckbox = typeof currentUserRole !== 'undefined' && currentUserRole !== 'vendedor';
-  const editOnclick = currentWarehouse
-    ? `openEditWarehouseQty('${escapedCode}','${escapedName}',${stock})`
-    : `openEditStock('${escapedCode}','${escapedName}','${stock}','${price}','${escapedCat}','${escapeJsAttr(desc)}')`;
+  const editOnclick = `openEditStock('${escapedCode}','${escapedName}','${stock}','${price}','${escapedCat}','${escapeJsAttr(desc)}')`;
   return `
     <tr data-code="${escapeHtml(code)}" class="${isChecked ? 'row-selected' : ''}">
       ${showCheckbox ? `<td class="col-check"><input type="checkbox" class="row-checkbox stock-check" data-code="${escapeHtml(code)}" ${isChecked} onchange="onStockCheckToggle(this)"></td>` : ''}
@@ -482,7 +491,7 @@ function updateStats() {
   document.getElementById('statTotal').textContent = total;
   document.getElementById('statLow').textContent   = low;
   const sv = document.getElementById('statValue');
-  sv.textContent = `S/ ${value.toLocaleString('es-PE', { maximumFractionDigits: 2 })}`;
+  sv.textContent = `S/ ${value.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   sv.title = sinCosto ? `${sinCosto} producto(s) con stock no tienen costo de compra registrado y no suman.` : '';
 }
 
@@ -523,6 +532,9 @@ function outsideClose(e, id) {
 /* ── Editar ── */
 let editingCode = '';
 let editingCostoOriginal = 0;
+let editingAlmacen = '';        // '' = se editó desde "Todos" (cantidad = total) · 'almN' = desde la pestaña de ese almacén (cantidad = la de ese almacén)
+let editingAlmInicial = '';     // almacén en el que estaba el producto al abrir el modal ('' = repartido)
+let editingQtyBefore = 0;       // cantidad que tenía la pantalla al abrir el modal (para no pisar un cambio que llegó mientras tanto)
 
 function openEditStock(code, name, stock, price, cat, desc) {
   editingCode = code; // clave real de Firebase (con "⁄" si el código lleva "/")
@@ -541,6 +553,29 @@ function openEditStock(code, name, stock, price, cat, desc) {
   const prod = productsCache.find(p => p.code === code) || {};
   const tipoEl = document.getElementById('editTipo');
   if (tipoEl) tipoEl.value = prod.tipo || '';
+  // Desde qué vista se abrió: en un almacén se edita la cantidad de ESE almacén; en "Todos", el total.
+  editingAlmacen = currentWarehouse;
+  const n = normalizarAlmacenes(prod);
+  editingQtyBefore = editingAlmacen ? n[editingAlmacen] : (Number(prod.stock) || 0);
+  document.getElementById('editStock').value = editingQtyBefore;
+  const stockLbl = document.getElementById('editStockLabel');
+  if (stockLbl) stockLbl.textContent = editingAlmacen ? `Cantidad · Alm. ${editingAlmacen.slice(3)}` : 'Cantidad (total)';
+  // Almacén: el select muestra DÓNDE está el producto ahora. Elegir otro mueve TODO su stock a ese almacén.
+  // Si está repartido en varios, se muestra "Repartido en varios" y elegir uno junta todo ahí.
+  const enCuales = ['alm1', 'alm2', 'alm3'].filter(id => n[id] > 0);
+  const actual = enCuales.length > 1 ? '' : (enCuales[0] || almacenPrincipal(prod));
+  editingAlmInicial = actual;
+  const almEl = document.getElementById('editAlm');
+  if (almEl) {
+    ['alm1', 'alm2', 'alm3'].forEach(id => {
+      const o = almEl.querySelector(`option[value="${id}"]`);
+      if (o) o.textContent = `${WAREHOUSE_LABELS[id]}${n[id] > 0 ? ` · ${n[id]} u.` : ''}${id === actual ? ' (actual)' : ''}`;
+    });
+    almEl.querySelector('option[value=""]').hidden = enCuales.length <= 1;
+    almEl.value = actual;
+  }
+  const whChip = document.getElementById('editModalWh');
+  if (whChip) whChip.textContent = enCuales.length > 1 ? 'Repartido: ' + enCuales.map(id => `Alm. ${id.slice(3)} (${n[id]})`).join(' · ') : (WAREHOUSE_LABELS[actual] || '');
   editingCostoOriginal = Math.round((costoDe(prod) || 0) * 100) / 100;
   const costEl = document.getElementById('editCost');
   if (costEl) costEl.value = editingCostoOriginal || '';
@@ -549,7 +584,7 @@ function openEditStock(code, name, stock, price, cat, desc) {
 
 function saveStock() {
   const name  = document.getElementById('editName').value.trim();
-  const stock = parseInt(document.getElementById('editStock').value)   || 0;
+  const qty   = parseInt(document.getElementById('editStock').value)   || 0;
   const price = parseFloat(document.getElementById('editPrice').value) || 0;
   const descEl = document.getElementById('editDesc');
   const desc  = descEl ? descEl.value.trim() : '';
@@ -574,25 +609,39 @@ function saveStock() {
 
   const existing = productsCache.find(p => p.code === editingCode) || {};
   const finalCode = codeChanged ? newCode : editingCode;
+  const enAlmacen = editingAlmacen;                       // vista desde la que se abrió el modal
+  const almEl = document.getElementById('editAlm');
+  const almDestino = almEl && almEl.value !== editingAlmInicial ? almEl.value : '';   // '' = no mover (no se tocó el selector)
+  const qtyCambio = qty !== editingQtyBefore;
 
-  const doSave = () => saveProduct(finalCode, {
+  const campos = {
     name,
     desc,
     price,
-    stock,
     category: existing.category || 'general',
     tipo: tipoSel,
     ...(costoCambio ? { costoCompra: Math.round(costo * 10000) / 10000 } : {})
-  }, existing.stock);
+  };
 
-  const chain = codeChanged
-    ? renameProductCode(editingCode, newCode).then(doSave)
-    : doSave();
+  // 1) código nuevo (si cambió) → 2) nombre/precio/etc. y la cantidad → 3) cambio de almacén.
+  // El cambio de almacén va al final y NO depende de la cantidad: si alguien vendió mientras se editaba y la cantidad
+  // no se pudo aplicar, el almacén igual se cambia y el aviso de la cantidad se muestra después.
+  let chain = codeChanged ? renameProductCode(editingCode, newCode) : Promise.resolve();
+  chain = chain.then(() => enAlmacen
+    // Desde un almacén: la cantidad es la de ESE almacén (el total se ajusta solo, ver updateWarehouseStock).
+    ? saveProduct(finalCode, campos).then(() => qtyCambio ? updateWarehouseStock(finalCode, enAlmacen, qty, editingQtyBefore) : undefined)
+    // Desde "Todos": la cantidad es el total; si cambia, la diferencia va al almacén al que se mueve o, si no, al principal.
+    : saveProduct(finalCode, { ...campos, stock: qty }, existing.stock, false, almDestino || undefined));
+
+  let errorCantidad = null;
+  chain = chain.catch(err => { errorCantidad = err; });
+  if (almDestino) chain = chain.then(() => moverTodoAAlmacen(finalCode, almDestino));
 
   chain
     .then(() => {
       editingCode = finalCode;
       closeModal('editModal');
+      if (errorCantidad) alert('Error al guardar: ' + errorCantidad.message);
     })
     .catch(err => alert('Error al guardar: ' + err.message));
 }
@@ -603,26 +652,6 @@ function deleteCurrentProduct() {
   deleteProduct(editingCode)
     .then(() => closeModal('editModal'))
     .catch(err => alert('No se pudo eliminar el producto: ' + err.message));
-}
-
-/* ── Editar cantidad de UN almacén ── */
-let editingWarehouseCode = '';
-let editingWarehouseQtyBefore = 0;
-
-function openEditWarehouseQty(code, name, qty) {
-  editingWarehouseCode = code;
-  editingWarehouseQtyBefore = qty;
-  document.getElementById('whQtyModalTitle').textContent = name;
-  document.getElementById('whQtyModalWarehouse').textContent = WAREHOUSE_LABELS[currentWarehouse] || '';
-  document.getElementById('whQtyInput').value = qty;
-  openModal('warehouseQtyModal');
-}
-
-function saveWarehouseQty() {
-  const newQty = parseInt(document.getElementById('whQtyInput').value) || 0;
-  updateWarehouseStock(editingWarehouseCode, currentWarehouse, newQty, editingWarehouseQtyBefore)
-    .then(() => closeModal('warehouseQtyModal'))
-    .catch(err => alert('Error al guardar: ' + err.message));
 }
 
 /* ── Importar / exportar cantidad de UN almacén ── */
@@ -750,7 +779,7 @@ function addProduct() {
     return alert(`Ya existe un producto con el código ${code}.`);
 
   const almAdd = (document.getElementById('addAlm') || {}).value || currentWarehouse || 'alm1';
-  saveProduct(code, { name, desc, price, stock, category: 'general', tipo: tipoAdd, almacenes: repartoInicial(stock, almAdd) }, undefined, true)
+  saveProduct(code, { name, desc, price, stock, category: 'general', tipo: tipoAdd, almPrincipal: almAdd, almacenes: repartoInicial(stock, almAdd) }, undefined, true)
     .then(() => {
       closeModal('addModal');
       ['addName','addCode','addDesc','addStock','addPrice'].forEach(id => {

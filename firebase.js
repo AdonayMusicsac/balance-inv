@@ -435,6 +435,54 @@ async function aplicarDeltaAlmacenes(code, delta, alm) {
   }
   await ref.update({ updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
 }
+// Almacén "principal" de un producto: donde está la mayor parte de su stock (en empate, el de menor número).
+// Si no queda nada en ningún almacén, el último que se eligió a mano (p.almPrincipal); si tampoco, Almacén 1.
+function almacenPrincipal(p) {
+  p = p || {};
+  const n = normalizarAlmacenes(p);
+  const mayor = _ALM_IDS.reduce((a, b) => n[b] > n[a] ? b : a, _ALM_IDS[0]);
+  if (n[mayor] > 0) return mayor;
+  return _ALM_IDS.includes(p.almPrincipal) ? p.almPrincipal : 'alm1';
+}
+// Mueve TODO el stock de un producto a un solo almacén (cambio de almacén). Trabaja con las cantidades reales del
+// servidor en ese instante (no con las de la pantalla), así que una venta que llegue en medio no se pierde.
+// El total /stock no cambia. Deja anotado el almacén elegido (almPrincipal), útil si el producto está en 0.
+async function moverTodoAAlmacen(code, dest) {
+  if (!_ALM_IDS.includes(dest)) throw new Error('Almacén no válido.');
+  const ref = refProducts.child(code);
+  const snap = await ref.once('value');
+  if (!snap.exists()) { const err = new Error(`El producto ${code} ya no existe (fue eliminado).`); err.productDeleted = true; throw err; }
+  await asegurarAlmacenes(code, Number((snap.val() || {}).stock) || 0);
+  const r = await ref.child('almacenes').transaction(cur => {
+    const suma = _ALM_IDS.reduce((s, id) => s + Math.max(0, Number(cur && cur[id]) || 0), 0);
+    const o = { alm1: 0, alm2: 0, alm3: 0 }; o[dest] = suma; return o;
+  });
+  if (!r.committed) throw new Error('No se pudo cambiar el producto de almacén. Intenta de nuevo.');
+  await ref.update({ almPrincipal: dest, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+}
+// Devuelve (o quita, con qty negativa) stock al TOTAL y al REPARTO por almacén, para que stock == suma de almacenes.
+// `alm`: un almacén ('alm2'), un reparto { alm1: 2, alm2: 1 } (lo que una venta sacó de cada uno) o nada → almacén principal.
+async function devolverStock(code, qty, alm) {
+  qty = Number(qty) || 0; if (!qty) return;
+  const ref = refProducts.child(code);
+  const snap = await ref.once('value');
+  if (!snap.exists()) { const err = new Error(`El producto ${code} ya no existe (fue eliminado) — no se pudo sumar stock.`); err.productDeleted = true; throw err; }
+  const p = snap.val(), antes = Number(p.stock) || 0, abs = Math.abs(qty), signo = qty > 0 ? 1 : -1;
+  const partes = [];
+  if (alm && typeof alm === 'object') {
+    let usado = 0;
+    _ALM_IDS.forEach(id => { const q = Math.min(Math.max(0, Number(alm[id]) || 0), abs - usado); if (q > 0) { partes.push([id, q]); usado += q; } });
+    if (abs - usado > 0) partes.push([almacenPrincipal(p), abs - usado]);
+  } else partes.push([_ALM_IDS.includes(alm) ? alm : almacenPrincipal(p), abs]);
+  await addStock(code, qty);
+  await asegurarAlmacenes(code, antes);
+  for (const [id, q] of partes) await aplicarDeltaAlmacenes(code, signo * q, id);
+}
+// Cambio de cantidad TOTAL hecho a mano: va al almacén indicado o, si no se indica, al principal del producto (no siempre al 1).
+async function _deltaAlmacenPrincipal(code, delta, alm) {
+  if (!_ALM_IDS.includes(alm)) alm = almacenPrincipal((await refProducts.child(code).once('value')).val());
+  return aplicarDeltaAlmacenes(code, delta, alm);
+}
 // Importar sumando cantidad: suma al total Y al reparto (Almacén 1 salvo que se indique otro).
 async function addStockConAlmacen(code, qty, alm) {
   const r = await addStock(code, qty);
@@ -473,7 +521,8 @@ async function repararAlmacenes(lista) {
 // el servidor sigue siendo ese mismo, se aplica el cambio con
 // seguridad. Si cambió mientras tanto (alguien vendió o ajustó el
 // producto), se cancela y se avisa, en vez de pisarlo en silencio.
-function saveProduct(code, data, expectedStock, isNew) {
+// `alm` (opcional): almacén al que se aplica un cambio de cantidad hecho aquí; sin él, el almacén principal del producto.
+function saveProduct(code, data, expectedStock, isNew, alm) {
   const { stock, ...restRaw } = data;
   // "updatedAt" es lo que permite a watchProducts (ver bloque de
   // caché arriba) pedir solo lo que cambió desde la última vez, en
@@ -523,7 +572,7 @@ function saveProduct(code, data, expectedStock, isNew) {
     // porque no hay nada con lo que pueda chocar.
     return productRef.child('stock').get().then(sn => {
       const antes = Number(sn.val()) || 0, existe = sn.exists();
-      return productRef.update({ ...rest, stock }).then(() => existe && Number(stock) !== antes ? aplicarDeltaAlmacenes(code, Number(stock) - antes) : undefined);
+      return productRef.update({ ...rest, stock }).then(() => existe && Number(stock) !== antes ? _deltaAlmacenPrincipal(code, Number(stock) - antes, alm) : undefined);
     });
   }
 
@@ -540,7 +589,7 @@ function saveProduct(code, data, expectedStock, isNew) {
     }
   });
 
-  const almUpdate = stockUpdate.then(() => Number(stock) !== Number(expectedStock) ? aplicarDeltaAlmacenes(code, Number(stock) - Number(expectedStock)) : undefined);
+  const almUpdate = stockUpdate.then(() => Number(stock) !== Number(expectedStock) ? _deltaAlmacenPrincipal(code, Number(stock) - Number(expectedStock), alm) : undefined);
   return Promise.all([fieldsUpdate, stockUpdate, almUpdate]).then(res => {
     if (!isNew && stock !== undefined && expectedStock !== undefined && Number(stock) !== Number(expectedStock) && typeof registrarAjusteManual === 'function') registrarAjusteManual(code, Number(expectedStock), Number(stock)).catch(e => console.error('Ajuste:', e));
     return res;
@@ -660,12 +709,14 @@ function addStock(code, qty) {
 // "best-effort" silencioso: si esto no se aplica, el negocio pierde
 // stock real sin ningún pedido que lo respalde, y nadie se entera
 // hasta que alguien intenta vender algo que "debería" tener stock.
-async function addStockWithRetry(code, qty, attempts) {
+// `alm` (opcional): si se indica ('auto' = almacén principal, un almacén o un reparto {alm1:n,…}) la devolución también
+// restaura el reparto por almacén (ver devolverStock); sin él, solo toca el total (lo que ya hace decrementStock por su cuenta).
+async function addStockWithRetry(code, qty, attempts, alm) {
   attempts = attempts || 3;
   let lastErr;
   for (let i = 0; i < attempts; i++) {
     try {
-      await addStock(code, qty);
+      if (alm === undefined) await addStock(code, qty); else await devolverStock(code, qty, alm === 'auto' ? undefined : alm);
       return;
     } catch (err) {
       lastErr = err;
@@ -799,7 +850,11 @@ function updateWarehouseStock(code, whId, newQty, expectedQty) {
     }
     const delta = newQty - before;
     return productRef.child('stock').transaction(current => (current || 0) + delta)
-      .then(() => productRef.update({ updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}));
+      .then(res => {
+        // Igual que al editar el total a mano: queda un ajuste en el Kardex (con el almacén), para que stock == suma de movimientos.
+        if (delta !== 0 && typeof registrarAjusteManual === 'function') { const despues = Number(res.snapshot.val()) || 0; registrarAjusteManual(code, despues - delta, despues, whId).catch(e => console.error('Ajuste:', e)); }
+        return productRef.update({ updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+      });
   }));
 }
 
@@ -903,7 +958,7 @@ function getClient(ruc) {
 // refOrders.child(id).remove() en vez de pasar por esta función.
 function deleteOrder(orderId, items) {
   const restore = (items && items.length)
-    ? Promise.all(items.map(i => addStock(i.code, i.qty).catch(err => {
+    ? Promise.all(items.map(i => devolverStock(i.code, i.qty).catch(err => {
         // Si el producto de esta nota ya no existe en Stock (se
         // eliminó después de la venta), no hay a qué producto
         // devolverle el stock. Se avisa en consola y se sigue —

@@ -159,7 +159,7 @@ function confirmOrder() {
       }
       const revertedCodes = new Set();
       return Promise.all(editingOriginalItems.map(i =>
-          addStock(i.code, i.qty).then(
+          devolverStock(i.code, i.qty).then(
             () => { revertedCodes.add(i.code); },
             err => {
               // Si el producto de la nota original ya no existe (fue
@@ -189,7 +189,7 @@ function confirmOrder() {
             // saltaron por no existir el producto.
             return Promise.all(editingOriginalItems
                 .filter(i => revertedCodes.has(i.code))
-                .map(i => addStockWithRetry(i.code, -i.qty)))
+                .map(i => addStockWithRetry(i.code, -i.qty, 3, 'auto')))
               .then(() => { throw err; });
           })
         )
@@ -242,7 +242,8 @@ function confirmOrder() {
         // "fantasma" que el descuento-primero buscaba evitar, pero en
         // sentido inverso). Se revierte el descuento antes de propagar
         // el error original.
-        return Promise.all(items.map(i => addStockWithRetry(i.code, i.qty)))
+        // El descuento ya sacó cantidades de almacenes concretos (window.__balDec[k].alm): se devuelven a esos mismos.
+        return Promise.all(items.map((i, k) => addStockWithRetry(i.code, i.qty, 3, ((window.__balDec || [])[k] || {}).alm || 'auto')))
           .then(() => { throw err; });
       })
     )

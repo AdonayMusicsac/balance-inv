@@ -138,50 +138,78 @@
 
 <!-- ── Modal: Editar ── -->
 <div class="modal-overlay" id="editModal" onclick="outsideClose(event,'editModal')">
-  <div class="modal">
+  <div class="modal ed-modal">
     <div class="modal-header">
       <div>
         <h2 id="editModalTitle">Editar producto</h2>
-        <p id="editModalCode" style="font-family:var(--font-mono);font-size:12px;color:var(--text-3);margin-top:3px"></p>
+        <div class="ed-chips">
+          <span class="ed-chip ed-chip-code" id="editModalCode"></span>
+          <span class="ed-chip ed-chip-wh" id="editModalWh"></span>
+        </div>
       </div>
       <button class="modal-close" onclick="closeModal('editModal')">
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Código</label>
-        <input class="form-input text-mono" id="editCode" type="text"
-          oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Nombre del producto</label>
-        <input class="form-input" id="editName" type="text">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Descripción <span style="color:var(--text-3);font-weight:400;text-transform:none">(opcional)</span></label>
-        <textarea class="form-input" id="editDesc" rows="2" style="resize:vertical" placeholder="Detalle adicional del producto"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Origen</label>
-        <select class="form-input" id="editTipo"><option value="" disabled hidden>Elegir…</option><option value="nacional">Nacional</option><option value="importado">Importado</option></select>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Cantidad</label>
-          <input class="form-input text-mono" id="editStock" type="number" min="0">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Costo de compra (S/, con IGV)</label>
-          <input class="form-input text-mono" id="editCost" type="number" min="0" step="0.01">
+    <div class="modal-body ed-body">
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Producto</h3>
+        <div class="ed-row ed-row-code">
+          <div class="form-group">
+            <label class="form-label" for="editCode">Código</label>
+            <input class="form-input text-mono" id="editCode" type="text"
+              oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editName">Nombre</label>
+            <input class="form-input" id="editName" type="text">
+          </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Precio de venta (S/)</label>
-          <input class="form-input text-mono" id="editPrice" type="number" min="0" step="0.01">
+          <label class="form-label" for="editDesc">Descripción <span class="ed-opt">(opcional)</span></label>
+          <textarea class="form-input" id="editDesc" rows="2" style="resize:vertical" placeholder="Detalle adicional del producto"></textarea>
         </div>
-      </div>
+      </section>
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Clasificación y ubicación</h3>
+        <div class="ed-row ed-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editTipo">Origen</label>
+            <select class="form-input" id="editTipo"><option value="" disabled hidden>Elegir…</option><option value="nacional">Nacional</option><option value="importado">Importado</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editAlm">Almacén</label>
+            <select class="form-input" id="editAlm">
+              <option value="" hidden>Repartido en varios</option>
+              <option value="alm1">Almacén 1</option>
+              <option value="alm2">Almacén 2</option>
+              <option value="alm3">Almacén 3</option>
+            </select>
+          </div>
+        </div>
+        <p class="ed-hint" id="editAlmHint">Si eliges otro almacén, se mueve todo el stock del producto.</p>
+      </section>
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Inventario y precios</h3>
+        <div class="ed-row ed-row-3">
+          <div class="form-group">
+            <label class="form-label" id="editStockLabel" for="editStock">Cantidad</label>
+            <input class="form-input text-mono" id="editStock" type="number" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editCost">Costo (S/, c/IGV)</label>
+            <input class="form-input text-mono" id="editCost" type="number" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editPrice">Precio venta (S/)</label>
+            <input class="form-input text-mono" id="editPrice" type="number" min="0" step="0.01">
+          </div>
+        </div>
+      </section>
+
     </div>
     <div class="modal-footer" style="justify-content:space-between">
       <button class="btn btn-ghost" id="btnDeleteProduct" style="color:var(--red);border-color:#FECACA" onclick="deleteCurrentProduct()">Eliminar producto</button>
@@ -195,7 +223,7 @@
 
 <!-- ── Modal: Agregar ── -->
 <div class="modal-overlay" id="addModal" onclick="outsideClose(event,'addModal')">
-  <div class="modal">
+  <div class="modal ed-modal">
     <div class="modal-header">
       <div>
         <h2>Nuevo producto</h2>
@@ -205,38 +233,55 @@
         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Código</label>
-        <input class="form-input text-mono" id="addCode" type="text" placeholder="GTR-006"
-          oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Nombre del producto</label>
-        <input class="form-input" id="addName" type="text" placeholder="Ej: Guitarra Yamaha C40">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Descripción <span style="color:var(--text-3);font-weight:400;text-transform:none">(opcional)</span></label>
-        <textarea class="form-input" id="addDesc" rows="2" style="resize:vertical" placeholder="Detalle adicional del producto"></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Origen</label>
-        <select class="form-input" id="addTipo"><option value="" disabled hidden selected>Elegir…</option><option value="nacional">Nacional</option><option value="importado">Importado</option></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Almacén donde entra</label>
-        <select class="form-input" id="addAlm"><option value="alm1">Almacén 1</option><option value="alm2">Almacén 2</option><option value="alm3">Almacén 3</option></select>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Cantidad</label>
-          <input class="form-input text-mono" id="addStock" type="number" min="0" placeholder="0">
+    <div class="modal-body ed-body">
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Producto</h3>
+        <div class="ed-row ed-row-code">
+          <div class="form-group">
+            <label class="form-label" for="addCode">Código</label>
+            <input class="form-input text-mono" id="addCode" type="text" placeholder="GTR-006"
+              oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addName">Nombre</label>
+            <input class="form-input" id="addName" type="text" placeholder="Ej: Guitarra Yamaha C40">
+          </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Precio (S/)</label>
-          <input class="form-input text-mono" id="addPrice" type="number" min="0" step="0.01" placeholder="0.00">
+          <label class="form-label" for="addDesc">Descripción <span class="ed-opt">(opcional)</span></label>
+          <textarea class="form-input" id="addDesc" rows="2" style="resize:vertical" placeholder="Detalle adicional del producto"></textarea>
         </div>
-      </div>
+      </section>
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Clasificación y ubicación</h3>
+        <div class="ed-row ed-row-2">
+          <div class="form-group">
+            <label class="form-label" for="addTipo">Origen</label>
+            <select class="form-input" id="addTipo"><option value="" disabled hidden selected>Elegir…</option><option value="nacional">Nacional</option><option value="importado">Importado</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addAlm">Almacén donde entra</label>
+            <select class="form-input" id="addAlm"><option value="alm1">Almacén 1</option><option value="alm2">Almacén 2</option><option value="alm3">Almacén 3</option></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="ed-sec">
+        <h3 class="ed-sec-t">Inventario y precio</h3>
+        <div class="ed-row ed-row-2">
+          <div class="form-group">
+            <label class="form-label" for="addStock">Cantidad inicial</label>
+            <input class="form-input text-mono" id="addStock" type="number" min="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addPrice">Precio venta (S/)</label>
+            <input class="form-input text-mono" id="addPrice" type="number" min="0" step="0.01" placeholder="0.00">
+          </div>
+        </div>
+      </section>
+
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('addModal')">Cancelar</button>
@@ -307,31 +352,6 @@
       <button class="btn btn-ghost" id="btnCerrarImportStock" onclick="closeImportStock()">Cerrar</button>
       <button class="btn btn-primary" id="btnSiguienteImportStock" onclick="goToConflictStep()" style="display:none">Siguiente</button>
       <button class="btn btn-primary" id="btnProcesarImportStock" onclick="processImportStock()" style="display:none">Procesar importación</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── Modal: Editar cantidad de UN almacén ── -->
-<div class="modal-overlay" id="warehouseQtyModal" onclick="outsideClose(event,'warehouseQtyModal')">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <h2 id="whQtyModalTitle">Editar cantidad</h2>
-        <p id="whQtyModalWarehouse" style="font-size:12px;color:var(--text-3);margin-top:3px"></p>
-      </div>
-      <button class="modal-close" onclick="closeModal('warehouseQtyModal')">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label">Cantidad en este almacén</label>
-        <input class="form-input text-mono" id="whQtyInput" type="number" min="0">
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('warehouseQtyModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveWarehouseQty()">Guardar cambios</button>
     </div>
   </div>
 </div>
