@@ -608,7 +608,7 @@
   .cpf-pill svg { width:17px; height:17px; fill: var(--accent); stroke: var(--ink); }
   .cpf-pill.or { background:#FFE9D2; } .cpf-pill.or svg { fill:none; stroke: var(--accent); }
   .cpf-title { margin:0 0 10px; font-size: clamp(26px, 3.4vw, 40px); font-weight:800; line-height:1.1; letter-spacing:-.025em; color: var(--ink); }
-  .cpf-desc { margin:0 0 16px; font-size:17px; line-height:1.5; color: var(--text-2); display:-webkit-box; -webkit-line-clamp:3; line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .cpf-desc { margin:0 0 16px; font-size:17px; line-height:1.5; color: var(--text-2); }
   .cpf-line { height:3px; width:30%; margin:0 0 6px; background: linear-gradient(90deg, var(--accent), rgba(244,119,0,0)); border-radius:2px; }
   .cpf-specs { display:grid; grid-template-columns:1fr 1fr; }
   .cpf-sp { display:flex; align-items:center; gap:14px; padding:16px 4px; border-bottom:1px solid var(--border); }
@@ -654,6 +654,30 @@
     .cpf-bar .cpf-wa::after { display:none; }
     .cpf-bar .cpf-state { padding:7px 12px 7px 8px; font-size:13px; }
   }
+  /* ── Cabecera: buscador centrado ── */
+  .cp-top-in { grid-template-columns: minmax(0,1fr) minmax(280px, 680px) minmax(0,1fr) !important; }
+  .cp-brand { justify-self: start; }
+  .cp-top-act { justify-self: end; }
+  .cp-searchbox { width: 100%; max-width: none; justify-self: center; }
+  @media (max-width: 1100px) { .cp-top-in { grid-template-columns: auto minmax(0,1fr) auto !important; gap: 16px; } }
+  @media (max-width: 719px) {
+    .cp-top-in { grid-template-columns: auto minmax(0,1fr) auto !important; gap: 10px; padding: 10px 12px; }
+    .cp-brand { grid-column: 1; grid-row: 1; }
+    .cp-searchbox { grid-column: 2; grid-row: 1; }
+    .cp-top-act { grid-column: 3; grid-row: 1; }
+    .cp-fav-toggle { width: 44px; padding: 0; justify-content: center; }
+    .cp-fav-toggle span:not(.cp-fav-n) { display: none; }
+  }
+  /* ── Botón de tarjeta: logo de WhatsApp + Consultar ── */
+  .cp-ask { gap: 9px; font-size: 14.5px; }
+  .cp-ask svg.wa { width: 20px; height: 20px; flex: none; fill: currentColor; stroke: none; }
+  /* ── Filtros plegables ── */
+  .cp-fg-t { cursor: pointer; display:flex; align-items:center; justify-content:space-between; user-select:none; }
+  .cp-fg-t::after { content:""; width:8px; height:8px; margin-right:6px; border-right:2px solid #9a9a9a; border-bottom:2px solid #9a9a9a; transform: rotate(45deg); transition: transform .2s; }
+  .cp-fg.plegado .cp-fg-t::after { transform: rotate(-45deg); }
+  .cp-fg.plegado > :not(.cp-fg-t) { display:none; }
+  .cpf-cat { text-transform: none; }
+  @media (max-width: 719px) { .cp-top .cp-brand-txt { display:none !important; } }
 </style>
 </head>
 <body>
@@ -852,7 +876,7 @@ function pintarCatalogo(data) {
         code,
         nombre: productosObj[code].nombre || '',
         descripcion: productosObj[code].descripcion || '',
-        categoria: productosObj[code].categoria || 'Sin categoría',
+        categoria: productosObj[code].categoria || categoriaAutoPublico(productosObj[code].nombre, productosObj[code].descripcion),
         imagen: productosObj[code].imagen || '',
         imagenes: productosObj[code].imagenes ? Object.values(productosObj[code].imagenes) : [],
         actualizadoEn: productosObj[code].actualizadoEn || 0,
@@ -981,6 +1005,23 @@ function asignarMarcasPublico(lista) {
 function poblarCategoriasPublico(lista) {
   if (!lista.length) return; // sin productos, ni los filtros tienen sentido
   pintarFiltrosPublico();
+}
+
+// Si el producto no tiene categoría asignada en el sistema, se deduce de su nombre/descripción para que el filtro sirva desde el primer día.
+// Las categorías asignadas a mano en el sistema siempre mandan. Para ajustar las reglas, edita esta lista (el orden importa).
+const CP_REGLAS_CATEGORIA = [
+  ['Soportes y Stands', ['soporte', 'atril', 'parante', 'pedestal', 'stand', 'tripode', 'trípode']],
+  ['Accesorios', ['funda', 'estuche', 'correa', 'capotraste', 'afinador', 'pua', 'púa', 'gancho', 'cable', 'metronomo', 'metrónomo', 'banco', 'straplock', 'limpiador']],
+  ['Vientos', ['flauta', 'quena', 'zampona', 'zampoña', 'saxo', 'trompeta', 'armonica', 'armónica', 'ocarina', 'clarinete', 'melodica', 'melódica', 'trombon', 'trombón']],
+  ['Percusión', ['cajon', 'cajón', 'bateria', 'batería', 'pandereta', 'bongo', 'conga', 'timbal', 'platillo', 'baqueta', 'redoblante', 'tambor', 'maraca', 'guiro', 'güiro', 'cascabel', 'xilofono', 'xilófono', 'claves', 'cowbell', 'pad ']],
+  ['Teclados', ['piano', 'teclado', 'organeta', 'sintetizador']],
+  ['Audio', ['amplificador', 'parlante', 'bocina', 'microfono', 'micrófono', 'mixer', 'consola', 'interfaz', 'audifono', 'audífono', 'monitor']],
+  ['Cuerdas', ['guitarra', 'bajo', 'ukelele', 'violin', 'violín', 'charango', 'cuerda', 'cuerdas', 'mandolina', 'cello', 'arpa', 'cavaquinho']]
+];
+function categoriaAutoPublico(nombre, descripcion) {
+  const t = ' ' + ((nombre || '') + ' ' + (descripcion || '')).toLowerCase() + ' ';
+  for (const [cat, claves] of CP_REGLAS_CATEGORIA) if (claves.some(c => t.includes(c))) return cat;
+  return 'Otros';
 }
 
 function pintarFiltrosPublico() {
@@ -1322,7 +1363,7 @@ function itemHtmlPublico(p, whatsapp) {
 
   // No se vende en línea: el llamado a la acción es preguntar por WhatsApp (uno solo, o varios con «+»).
   const askBtn = whatsapp
-    ? `<button type="button" class="cp-ask${p.disponible ? '' : ' cp-ask-sec'}" onclick="preguntarPorProducto(${code}, ${toOnclickArg(p.nombre)}, ${toOnclickArg(p.imagen)}, ${p.disponible ? 'true' : 'false'})">Consultar por WhatsApp <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`
+    ? `<button type="button" class="cp-ask${p.disponible ? '' : ' cp-ask-sec'}" onclick="preguntarPorProducto(${code}, ${toOnclickArg(p.nombre)}, ${toOnclickArg(p.imagen)}, ${p.disponible ? 'true' : 'false'})">${WA_SVG.replace('<svg ', '<svg class="wa" ')}<span>Consultar</span></button>`
     : '';
   const enLista = cpLista.includes(p.code);
   const addBtn = whatsapp
@@ -1493,9 +1534,7 @@ function fichaHtml(p) {
   const spec = (icono, k, v) => `<div class="cpf-sp"><span class="cpf-sp-i">${icono}</span><div><small>${k}</small><b>${v}</b></div></div>`;
   const specs = [
     conMarca ? spec(I.star, 'Marca', e(p.marca)) : '',
-    conCat ? spec(I.grid, 'Categoría', `<span class="cpf-cat">${e(p.categoria)}</span>`) : '',
-    spec(I.tag, 'Código', e(p.code)),
-    spec(I.shield, 'Disponibilidad', p.disponible ? 'Hay stock' : 'Agotado por ahora')
+    conCat ? spec(I.grid, 'Categoría', `<span class="cpf-cat">${e(p.categoria)}</span>`) : ''
   ].join('');
   const filas = [
     conMarca ? ['Marca', e(p.marca)] : null,
@@ -1514,7 +1553,7 @@ function fichaHtml(p) {
       <button type="button" class="cpf-home" onclick="volverAlCatalogo()" aria-label="Volver al catálogo">${I.home}</button>
       <span aria-hidden="true">${I.chev}</span><button type="button" onclick="volverAlCatalogo()">Catálogo</button>
       ${conCat ? `<span aria-hidden="true">${I.chev}</span><button type="button" class="cpf-cat" onclick="verCategoriaDesdeFicha(${toOnclickArg(p.categoria)})">${e(p.categoria)}</button>` : ''}
-      <span aria-hidden="true">${I.chev}</span><span class="cpf-crumb-now" aria-current="page">${e(conMarca && p.descripcion ? p.descripcion : p.nombre)}</span>
+      <span aria-hidden="true">${I.chev}</span><span class="cpf-crumb-now" aria-current="page">${e(p.nombre)}</span>
     </nav>`;
 
   const pills = `<div class="cpf-pills">
@@ -1548,13 +1587,11 @@ function fichaHtml(p) {
       <div class="cpf-gal">${galeriaFichaHtml(p, fotos)}</div>
       <div class="cpf-info">
         ${pills}
-        <h2 class="cpf-title" tabindex="-1">${e(conMarca && p.descripcion ? p.descripcion : p.nombre)}</h2>
-        ${!conMarca && p.descripcion ? `<p class="cpf-desc">${e(p.descripcion)}</p>` : ''}
+        <h2 class="cpf-title" tabindex="-1">${e(p.nombre)}</h2>
+        ${p.descripcion && p.descripcion.trim().toLowerCase() !== String(p.nombre || '').trim().toLowerCase() ? `<p class="cpf-desc">${e(p.descripcion)}</p>` : ''}
         <div class="cpf-line" aria-hidden="true"></div>
-        <div class="cpf-specs">${specs}</div>
         <div class="cpf-estado">${estado}</div>
         ${cta}
-        ${acordeones}
       </div>
     </div>
     ${relHtml}${barra}`;
@@ -1666,7 +1703,12 @@ document.addEventListener('keydown', e => {
 // después de renderCatalogoPublico) y muestra ese producto directo
 // (zoom si tiene foto, scroll+resaltado si no).
 function compartirProducto(codigo, nombre) {
-  const url = new URL(location.href);
+  // Si el catálogo se muestra dentro de la página corta (adonay-catalogo.netlify.app), el link se arma con esa dirección, sin ".html".
+  let base = location.href;
+  try { if (window.self !== window.top && document.referrer) base = new URL(document.referrer).origin + '/'; } catch (e) { /* usa la dirección actual */ }
+  const url = new URL(base);
+  url.search = '';
+  url.hash = '';
   url.searchParams.set('producto', codigo);
   const link = url.toString();
 
@@ -1897,6 +1939,14 @@ function heroReiniciar() {
   h.addEventListener('mouseleave', heroReiniciar);
   heroReiniciar();
 })();
+</script>
+<script>
+// Los grupos de filtros se pliegan al tocar su título (Marca empieza plegado para que la columna no sea tan larga).
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('.cp-fg-t');
+  if (t) t.parentElement.classList.toggle('plegado');
+});
+(function () { const m = document.getElementById('cpGrpMarcas'); if (m) m.classList.add('plegado'); })();
 </script>
 </body>
 </html>
