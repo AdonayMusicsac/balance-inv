@@ -861,6 +861,64 @@
   }
   .cp-hero-txt { transition:opacity .22s, transform .22s; } .cp-hero-txt.cambia { opacity:0; transform:translateY(8px); }
   #cpMarcasL { max-height:340px; overflow-y:auto; }
+
+  /* Teléfono: botón «Ver producto» y etiquetas de la ficha */
+  @media (max-width:719px) {
+    .cp-ask.cp-ask-ver { width:100%; min-width:0; box-sizing:border-box; padding:0 8px !important; gap:6px !important; justify-content:center; font-size:13.5px !important; white-space:nowrap; overflow:hidden; }
+    .cp-ask.cp-ask-ver span { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .cp-ask.cp-ask-ver svg { width:15px !important; height:15px !important; flex:none; }
+    .cpf-pills { gap:8px; margin-bottom:12px; }
+    .cpf-pill { padding:7px 12px; font-size:13px; gap:6px; max-width:100%; line-height:1.25; }
+    .cpf-pill svg { width:15px; height:15px; flex:none; }
+    .cpf-title { font-size:24px; line-height:1.15; overflow-wrap:anywhere; }
+    .cpf-desc { font-size:15px; }
+  }
+
+  /* Ficha: código y categoría bajo el nombre; un solo «En stock» en teléfono */
+  .cpf-pills { margin:2px 0 14px; }
+  @media (max-width:719px) {
+    .cpf-pills { flex-wrap:nowrap; gap:6px; margin:4px 0 12px; }
+    .cpf-pill { padding:6px 10px; font-size:12.5px; gap:5px; min-width:0; }
+    .cpf-pill { white-space:nowrap; } .cpf-pill:first-child { flex:none; }
+    .cpf-pill > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cpf-estado.con-barra { display:none; }
+  }
+
+  /* Ficha en PC: foto principal más baja para ver las miniaturas sin bajar */
+  @media (min-width:860px) {
+    .cpf-stage { aspect-ratio:auto !important; height:clamp(280px, 44vh, 420px); }
+    .cpf-thumb { flex-basis:80px; height:80px; }
+  }
+
+  /* Ficha en PC: galería casi cuadrada y con la foto ocupando el espacio */
+  @media (min-width:860px) {
+    .cpf-grid { --gw:clamp(340px, calc(46vh + 28px), 560px); grid-template-columns:var(--gw) minmax(0,1fr) !important; gap:48px !important; }
+    .cpf-stage { aspect-ratio:1 / 1 !important; height:auto !important; }
+    .cpf-slide { padding:2% !important; }
+    .cpf-info { max-width:640px; }
+    .cpf-thumb { flex-basis:72px; height:72px; }
+  }
+
+  /* Ficha en PC: galería grande con miniaturas al costado, todo centrado */
+  @media (min-width:860px) {
+    .cpf-grid { --st:clamp(380px, calc(100vh - 320px), 700px); --gw:calc(var(--st) + 124px);
+                grid-template-columns:var(--gw) minmax(0,560px) !important; justify-content:center; align-items:center !important; gap:56px !important; }
+    .cpf-gal { display:grid; grid-template-columns:84px minmax(0,1fr); gap:12px; align-items:start; padding:14px; }
+    .cpf-gal .cpf-stage { grid-column:2; grid-row:1; }
+    .cpf-gal .cpf-thumbs { grid-column:1; grid-row:1; flex-direction:column; margin:0; padding:0; gap:10px; overflow-y:auto; max-height:var(--st); }
+    .cpf-gal .cpf-thumb { flex:none; width:84px; height:84px; }
+    .cpf-gal:not(:has(.cpf-thumbs)) { grid-template-columns:minmax(0,1fr); }
+    .cpf-gal:not(:has(.cpf-thumbs)) .cpf-stage { grid-column:1; }
+    .cpf-info { max-width:none; }
+  }
+.cpf-perks{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cpf-perks li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;background:#fff;border:1px solid #E2E2E7;border-radius:14px;font-size:13px;font-weight:600;color:#111116;line-height:1.3}
+.cpf-perks svg{width:22px;height:22px;color:#6900B8}
+.cpf-mini{margin:14px 0 0;background:#fff;border:1px solid #E2E2E7;border-radius:14px;padding:4px 16px}
+.cpf-mini .cpf-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEEEF2;font-size:14px}
+.cpf-mini .cpf-row:last-child{border-bottom:0}
+.cpf-mini dt{color:#6b6b76;margin:0}.cpf-mini dd{margin:0;font-weight:700;color:#111116;text-align:right}
+@media (max-width:859px){.cpf-perks{grid-template-columns:1fr}.cpf-perks li{flex-direction:row;align-items:center}.cpf-mini{display:none}}
 </style>
 </head>
 <body>
@@ -1850,6 +1908,10 @@ function fichaHtml(p) {
     fecha ? ['Actualizado', e(fecha)] : null
   ].filter(Boolean).map(r => `<div class="cpf-row"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 
+  const filasMini = [
+    ['Disponibilidad', p.disponible ? 'Hay stock' : 'Agotado por ahora'],
+    fecha ? ['Actualizado', e(fecha)] : null
+  ].filter(Boolean).map(r => `<div class="cpf-row"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
   const estado = `<span class="cpf-state${p.disponible ? '' : ' no'}">${p.disponible ? I.ok : I.x}${p.disponible ? 'En stock' : 'Agotado'}</span>`;
   const btnWa = hayWa
     ? `<button type="button" class="cpf-wa" onclick="preguntarPorProducto(${code}, ${nombreArg}, ${toOnclickArg(fotos[0] || '')}, ${p.disponible ? 'true' : 'false'})">${WA_SVG}<span>${p.disponible ? 'Consultar por WhatsApp' : 'Consultar reposición'}</span>${I.chev}</button>`
@@ -1863,7 +1925,6 @@ function fichaHtml(p) {
     </nav>`;
 
   const pills = `<div class="cpf-pills">
-      ${conMarca ? `<span class="cpf-pill">${I.star}Marca: ${e(p.marca)}</span>` : ''}
       <span class="cpf-pill">${I.tag}Código: ${e(p.code)}</span>
       ${conCat ? `<span class="cpf-pill or">${I.grid}<span>Categoría: <span class="cpf-cat">${e(p.categoria)}</span></span></span>` : ''}
     </div>`;
@@ -1892,12 +1953,18 @@ function fichaHtml(p) {
     <div class="cpf-grid">
       <div class="cpf-gal">${galeriaFichaHtml(p, fotos)}</div>
       <div class="cpf-info">
-        ${pills}
         <h2 class="cpf-title" tabindex="-1">${e(p.nombre)}</h2>
+        ${pills}
         ${p.descripcion && p.descripcion.trim().toLowerCase() !== String(p.nombre || '').trim().toLowerCase() ? `<p class="cpf-desc">${e(p.descripcion)}</p>` : ''}
         <div class="cpf-line" aria-hidden="true"></div>
-        <div class="cpf-estado">${estado}</div>
+        <div class="cpf-estado${hayWa ? ' con-barra' : ''}">${estado}</div>
         ${cta}
+        <ul class="cpf-perks">
+          <li>${I.ok}<span>Atención directa por WhatsApp</span></li>
+          <li>${I.shield}<span>Confirma stock antes de ir</span></li>
+          <li>${I.doc}<span>Pide fotos o más detalles</span></li>
+        </ul>
+        <dl class="cpf-mini">${filasMini}</dl>
       </div>
     </div>
     ${relHtml}${barra}`;
