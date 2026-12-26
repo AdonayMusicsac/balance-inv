@@ -500,6 +500,11 @@
   .cp-hero-dot { width:10px; height:10px; padding:0; border:0; border-radius:50%; background: rgba(255,255,255,.85); cursor:pointer; }
   .cp-hero-dot.on { background: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .cp-hero-slide { transition:none; } }
+  /* ===== Mascota ADONAY ===== */
+  .cp-hero-mas { align-self: flex-end; flex: none; height: 96%; margin-right: clamp(16px, 4vw, 64px); filter: drop-shadow(0 6px 18px rgba(128,0,214,.45)); }
+  @media (max-width: 719px) { .cp-hero-mas { display: none; } }
+  .cp-masc-empty { height: 200px; margin: 0 auto 8px; }
+
   /* Estructura */
   .cp-wrap { padding-top: 24px; }
   @media (min-width: 1100px) { .cp-layout.cp-con-filtros { grid-template-columns: 270px minmax(0, 1fr); gap: 24px; } }
@@ -969,6 +974,7 @@
   <div class="cp-hero-shade"></div>
   <i class="cp-hero-st a" aria-hidden="true"></i><i class="cp-hero-st b" aria-hidden="true"></i>
   <div class="cp-hero-in">
+    <div class="cp-hero-mas" id="cpHeroMas"></div>
     <div class="cp-hero-txt">
       <h2 id="cpHeroH">El sonido que te mueve <em>empieza aquí</em></h2>
       <p id="cpHeroP">Instrumentos y equipos para cada escenario.</p>
@@ -1097,6 +1103,16 @@
 </footer>
 
 
+<script src="mascota-adonay.js" defer></script>
+<script>
+// Mascota ADONAY: se monta cuando el módulo ya cargó (carga diferida, no frena el catálogo)
+function cpMascota(el, opt, cb) {
+  if (!el) return;
+  const go = () => { try { const m = window.AdonayMascota && window.AdonayMascota.mount(el, opt); if (cb) cb(m); } catch (e) {} };
+  if (window.AdonayMascota) go(); else window.addEventListener('load', go, { once: true });
+}
+cpMascota(document.getElementById('cpHeroMas'), { modo: 'saluda', auto: { saluda: 3200, parado: 8000 }, alt: 'ADONAY saluda' });
+</script>
 <script>
 // ── Parámetros de la URL ──────────────────────────────────────────
 const params = new URLSearchParams(location.search);
@@ -1641,6 +1657,7 @@ function escapeHtmlPublico(str) {
 
 function renderCatalogoPublico(lista, whatsapp) {
   const el = document.getElementById('cpContenido');
+  if (window.__cpMascVacio) { try { window.__cpMascVacio.destroy(); } catch (e) {} window.__cpMascVacio = null; }
   const barra = document.getElementById('cpResBar');
   const n = lista.length, total = cpProductos.length, filtrando = hayFiltrosPublico();
   if (barra) {
@@ -1652,8 +1669,9 @@ function renderCatalogoPublico(lista, whatsapp) {
   }
   if (!n) {
     el.innerHTML = total
-      ? '<div class="cp-empty"><p>Ningún producto coincide con tu búsqueda.</p><button type="button" class="cp-clear" onclick="cpLimpiarFiltros()">Quitar filtros</button></div>'
-      : '<p class="cp-empty">Todavía no hay productos publicados.</p>';
+      ? '<div class="cp-empty"><div class="cp-masc-empty" id="cpMascVacio"></div><p>Ningún producto coincide con tu búsqueda.</p><button type="button" class="cp-clear" onclick="cpLimpiarFiltros()">Quitar filtros</button></div>'
+      : '<div class="cp-empty"><div class="cp-masc-empty" id="cpMascVacio"></div><p>Todavía no hay productos publicados.</p></div>';
+    cpMascota(document.getElementById('cpMascVacio'), { modo: 'parado', auto: { saluda: 2600, parado: 6000 }, retraso: 700, alt: 'ADONAY' }, m => { window.__cpMascVacio = m; });
     return;
   }
   el.innerHTML = '<div class="cp-grid">' + lista.map(p => itemHtmlPublico(p, whatsapp)).join('') + '</div>';
