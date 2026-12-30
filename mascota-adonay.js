@@ -26,7 +26,7 @@ function mount(host,opt){
   opt=opt||{};
   var cv=document.createElement('canvas');
   cv.setAttribute('role','img');cv.setAttribute('aria-label',opt.alt||'ADONAY, la mascota de la tienda');
-  cv.style.cssText='display:block;height:100%;width:auto;max-width:100%;margin:0 auto;transition:opacity .17s ease;touch-action:manipulation';
+  cv.style.cssText='display:block;height:100%;width:auto;max-width:100%;margin:0 auto;transition:opacity .9s ease-in-out;touch-action:manipulation';
   var AW=D.A.w+2*MARG;cv.style.aspectRatio=AW+' / '+D.A.h;
   host.appendChild(cv);
   var gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:true})||cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true});
@@ -62,7 +62,7 @@ function mount(host,opt){
   function poseDe(m){return m==='saluda'?'B':'A'}
   function setModo(m){
     if(m===modo)return;modo=m;var np=poseDe(m);if(np===pose)return;
-    cv.style.opacity='0';timers.push(setTimeout(function(){pose=np;cv.style.opacity='1';if(reduce)dibujar()},175));
+    cv.style.opacity='0';timers.push(setTimeout(function(){pose=np;cv.style.opacity='1';if(reduce)dibujar()},910));
   }
   function resize(){
     var r=cv.getBoundingClientRect(),d=Math.min(2,Math.max(1,window.devicePixelRatio||1));
@@ -109,12 +109,12 @@ function mount(host,opt){
   var tSal=null;
   function ciclo(){
     if(!vivo||!opt.auto)return;
-    var a=opt.auto===true?{saluda:3400,parado:9000}:opt.auto;
+    var a=opt.auto===true?{saluda:7000,parado:22000}:opt.auto;
     setModo('saluda');timers.push(setTimeout(function(){setModo('parado');timers.push(setTimeout(ciclo,a.parado))},a.saluda));
   }
-  if(opt.auto&&!reduce){if(modo==='parado')timers.push(setTimeout(ciclo,opt.retraso||1800));else{var a0=opt.auto===true?{saluda:3400,parado:9000}:opt.auto;timers.push(setTimeout(function(){setModo('parado');timers.push(setTimeout(ciclo,a0.parado))},a0.saluda))}}
+  if(opt.auto&&!reduce){if(modo==='parado')timers.push(setTimeout(ciclo,opt.retraso||3500));else{var a0=opt.auto===true?{saluda:7000,parado:22000}:opt.auto;timers.push(setTimeout(function(){setModo('parado');timers.push(setTimeout(ciclo,a0.parado))},a0.saluda))}}
   // al tocar o pasar el mouse, saluda
-  function saluda(){if(tSal)clearTimeout(tSal);setModo('saluda');tSal=setTimeout(function(){setModo('parado')},2600)}
+  function saluda(){if(modo==='saluda'&&!tSal)return;if(tSal)clearTimeout(tSal);setModo('saluda');tSal=setTimeout(function(){tSal=null;setModo('parado')},4500)}
   if(opt.interactivo!==false){cv.style.cursor='pointer';cv.addEventListener('click',saluda);cv.addEventListener('mouseenter',function(){if(window.matchMedia&&matchMedia('(hover:hover)').matches)saluda()})}
   return {
     setModo:setModo,saluda:saluda,

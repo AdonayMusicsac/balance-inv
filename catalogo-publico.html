@@ -501,9 +501,48 @@
   .cp-hero-dot.on { background: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .cp-hero-slide { transition:none; } }
   /* ===== Mascota ADONAY ===== */
-  .cp-hero-mas { align-self: flex-end; flex: none; height: 96%; margin-right: clamp(16px, 4vw, 64px); filter: drop-shadow(0 6px 18px rgba(128,0,214,.45)); }
-  @media (max-width: 719px) { .cp-hero-mas { display: none; } }
+  /* ===== ADONAY guía (esquina inferior derecha, solo pantallas anchas) ===== */
+  .cp-guia { position: fixed; right: 18px; bottom: 14px; z-index: 40; display: none; align-items: flex-end; gap: 6px; pointer-events: none; opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .cp-guia.on { opacity: 1; transform: none; }
+  @media (min-width: 900px) { .cp-guia { display: flex; } }
+  .cp-guia[hidden] { display: none !important; }
+  .cp-guia-b { pointer-events: auto; position: relative; max-width: 230px; margin-bottom: 70px; padding: 12px 30px 12px 14px; border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink); font: 600 13.5px/1.4 var(--font-ui); box-shadow: 0 8px 28px rgba(9,9,13,.28); border: 1.5px solid var(--accent); transition: opacity .35s ease; }
+  .cp-guia-b b { color: var(--accent); }
+  .cp-guia-b.off { opacity: 0; }
+  .cp-guia-x { position: absolute; top: 4px; right: 5px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); font-size: 17px; line-height: 1; cursor: pointer; }
+  .cp-guia-x:hover { background: var(--accent-soft); color: var(--accent); }
+  .cp-guia-m { pointer-events: auto; flex: none; height: 168px; filter: drop-shadow(0 8px 14px rgba(9,9,13,.35)); }
   .cp-masc-empty { height: 200px; margin: 0 auto 8px; }
+
+  /* ===== Política de privacidad y seguridad ===== */
+  .cp-foot-copy { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; max-width:1360px; margin:0 auto; padding-right:24px; }
+  .cp-foot-copy span { margin:0 !important; }
+  .cp-pol-link { background:none; border:0; padding:14px 0; color:#C77BFF; font:600 12.5px var(--font-ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .cp-pol-link:hover { color:#fff; }
+  @media (max-width:719px) { .cp-foot-copy { padding-right:0; } .cp-pol-link { padding:0 24px 14px; } }
+  .cp-pol { width:min(720px, calc(100% - 28px)); max-height:min(86vh, 760px); padding:0; border:0; border-radius:18px; background:#fff; color:var(--ink); box-shadow:0 24px 80px rgba(0,0,0,.45); overflow:hidden; }
+  .cp-pol[open] { display:flex; flex-direction:column; }
+  .cp-pol::backdrop { background:rgba(9,9,13,.7); }
+  .cp-pol-h { flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px 26px 16px; background:#111116; color:#fff; border-bottom:3px solid var(--accent); }
+  .cp-pol-h h2 { margin:0 0 4px; font-size:20px; font-weight:800; letter-spacing:-.01em; }
+  .cp-pol-h p { margin:0; font-size:13px; color:#B9B9C4; }
+  .cp-pol-x { flex:none; width:38px; height:38px; border:1.5px solid rgba(255,255,255,.35); border-radius:50%; background:transparent; color:#fff; font-size:22px; line-height:1; cursor:pointer; }
+  .cp-pol-x:hover { background:var(--accent); border-color:var(--accent); }
+  .cp-pol-b { overflow-y:auto; padding:6px 26px 24px; font-size:14.5px; line-height:1.6; }
+  .cp-pol-b h3 { margin:22px 0 6px; font-size:15.5px; font-weight:800; color:var(--accent); }
+  .cp-pol-b p, .cp-pol-b ul { margin:0 0 8px; } .cp-pol-b ul { padding-left:20px; } .cp-pol-b li { margin-bottom:4px; }
+  .cp-pol-ok { margin-top:22px; padding:14px 16px; border-radius:12px; background:var(--accent-soft); font-size:13.5px; }
+  /* ===== Marca clicable ===== */
+  .cp-mq img { cursor: pointer; transition: transform .2s ease; }
+  .cp-mq img:hover { transform: scale(1.06); }
+  a.cp-marca { text-decoration: none; cursor: pointer; }
+  a.cp-marca:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cpf-pill.cpf-marca { background: #111116; color: #fff; text-decoration: none; cursor: pointer; transition: background .15s; }
+  .cpf-pill.cpf-marca:hover { background: var(--accent); }
+  .cpf-pill.cpf-marca svg { fill: #C77BFF; stroke: #C77BFF; }
+  .cpf-pill.cpf-marca img { height: 20px; width: auto; max-width: 70px; object-fit: contain; background: #fff; border-radius: 4px; padding: 2px 4px; }
+  .cpf-pill.cpf-marca em { font-style: normal; opacity: .75; font-size: .9em; }
+  .cpf-marca-l { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
   /* Estructura */
   .cp-wrap { padding-top: 24px; }
@@ -974,7 +1013,6 @@
   <div class="cp-hero-shade"></div>
   <i class="cp-hero-st a" aria-hidden="true"></i><i class="cp-hero-st b" aria-hidden="true"></i>
   <div class="cp-hero-in">
-    <div class="cp-hero-mas" id="cpHeroMas"></div>
     <div class="cp-hero-txt">
       <h2 id="cpHeroH">El sonido que te mueve <em>empieza aquí</em></h2>
       <p id="cpHeroP">Instrumentos y equipos para cada escenario.</p>
@@ -1066,6 +1104,46 @@
   <section id="cpFicha" class="cpf" hidden aria-label="Ficha del producto"></section>
 </div>
 
+<dialog class="cp-pol" id="cpPol" aria-labelledby="cpPolT">
+  <div class="cp-pol-h"><div><h2 id="cpPolT">Política de privacidad y seguridad</h2><p>ADONAY MUSIC SAC · Última actualización: 28 de diciembre de 2026</p></div><button type="button" class="cp-pol-x" onclick="cerrarPoliticaPublica()" aria-label="Cerrar">&times;</button></div>
+  <div class="cp-pol-b">
+    <h3>1. Qué es este catálogo</h3>
+    <p>Es un catálogo informativo de instrumentos y accesorios musicales. Aquí puedes ver productos, marcas y precios referenciales, y consultarnos por WhatsApp. No tienes que crear una cuenta ni iniciar sesión.</p>
+    <h3>2. Qué datos recogemos</h3>
+    <ul>
+      <li><b>Ninguno de forma automática.</b> Esta página no te pide nombre, correo, teléfono ni dirección, y no usa formularios de registro.</li>
+      <li><b>En tu propio dispositivo</b> se guardan, solo para tu comodidad, tus productos <b>favoritos</b>, tu <b>lista de consulta</b> y si ocultaste la guía ADONAY (almacenamiento local del navegador). No se envían a nuestros servidores y puedes borrarlos cuando quieras desde tu navegador o con el botón «Vaciar».</li>
+      <li>No usamos cookies de publicidad ni herramientas de seguimiento o analítica.</li>
+    </ul>
+    <h3>3. Cuando nos escribes por WhatsApp</h3>
+    <p>Al tocar «Consultar por WhatsApp» se abre la aplicación de WhatsApp con un mensaje ya redactado (producto y código). A partir de ahí la conversación se rige por las políticas de WhatsApp. Usaremos tu número y lo que nos cuentes <b>solo para atender tu consulta</b> y no lo compartiremos con terceros.</p>
+    <h3>4. Servicios externos</h3>
+    <ul>
+      <li>El catálogo se lee de una base de datos de solo consulta para mostrar los productos actualizados.</li>
+      <li>Las tipografías se cargan desde Google Fonts, y las fotos de los productos desde nuestro servicio de imágenes. Al cargarlas, esos servicios pueden registrar datos técnicos básicos de conexión (como tu dirección IP).</li>
+    </ul>
+    <h3>5. Seguridad</h3>
+    <ul>
+      <li>Esta página es de solo lectura: no puedes modificar productos ni precios desde aquí.</li>
+      <li>No pedimos ni procesamos pagos en el catálogo y <b>nunca te pediremos</b> datos de tarjeta, contraseñas ni códigos de verificación por esta página.</li>
+      <li>Antes de depositar o transferir dinero, confirma el producto, el precio y el stock con nosotros por nuestro WhatsApp oficial (el botón «Escríbenos» de esta página).</li>
+      <li>Si ves algo sospechoso o alguien se hace pasar por la tienda, avísanos de inmediato.</li>
+    </ul>
+    <h3>6. Precios y disponibilidad</h3>
+    <p>La información se actualiza con frecuencia, pero puede haber diferencias. El precio y el stock finales se confirman al momento de la consulta.</p>
+    <h3>7. Tus derechos</h3>
+    <p>De acuerdo con la Ley N.° 29733, Ley de Protección de Datos Personales del Perú, puedes pedirnos acceso, rectificación o eliminación de los datos que nos hayas dado en una conversación. Escríbenos por WhatsApp y te atenderemos.</p>
+    <h3>8. Cambios</h3>
+    <p>Podemos actualizar esta política. La fecha de arriba indica la última versión.</p>
+    <p class="cp-pol-ok">¿Dudas sobre tus datos o la seguridad de una compra? Escríbenos por WhatsApp con el botón «Escríbenos» de la parte superior.</p>
+  </div>
+</dialog>
+
+<div class="cp-guia" id="cpGuia" hidden>
+  <div class="cp-guia-b" id="cpGuiaB" role="status" aria-live="polite"><button type="button" class="cp-guia-x" onclick="cerrarGuiaPublica()" aria-label="Ocultar guía">&times;</button><span id="cpGuiaT"></span></div>
+  <div class="cp-guia-m" id="cpGuiaM"></div>
+</div>
+
 <div id="cpToast" class="cp-toast" role="status" aria-live="polite"></div>
 
 <div class="cp-listabar" id="cpListaBar" hidden>
@@ -1099,7 +1177,7 @@
     </div>
     <ul class="cp-foot-col cp-foot-list" id="cpFootDatos"></ul>
   </div>
-  <div class="cp-foot-copy"><span id="cpFootCopy"></span></div>
+  <div class="cp-foot-copy"><span id="cpFootCopy"></span><button type="button" class="cp-pol-link" onclick="abrirPoliticaPublica()">Política de privacidad y seguridad</button></div>
 </footer>
 
 
@@ -1111,7 +1189,6 @@ function cpMascota(el, opt, cb) {
   const go = () => { try { const m = window.AdonayMascota && window.AdonayMascota.mount(el, opt); if (cb) cb(m); } catch (e) {} };
   if (window.AdonayMascota) go(); else window.addEventListener('load', go, { once: true });
 }
-cpMascota(document.getElementById('cpHeroMas'), { modo: 'saluda', auto: { saluda: 3200, parado: 8000 }, alt: 'ADONAY saluda' });
 </script>
 <script>
 // ── Parámetros de la URL ──────────────────────────────────────────
@@ -1426,6 +1503,22 @@ function pintarDrawerPublico(categorias, marcas) {
   b.innerHTML = html;
   document.getElementById('cpMenuBtn').hidden = !categorias.length;
 }
+function marcaDeProducto(p) { if (p.marca) return p.marca; const m = marcasDeLaFila().find(x => coincideMarcaPublico(p, x)); return m || ''; }
+// Ir a todos los productos de una marca (logo de la franja, marca en la tarjeta o en la ficha)
+function irAMarcaPublico(ev, marca) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  if (!marca) return false;
+  cpMarcaActiva = 'todas';            // elegirMarcaPublico alterna: así siempre queda activada
+  const sb = document.getElementById('cpSearchInput'); if (sb && sb.value) sb.value = '';
+  elegirMarcaPublico(marca);
+  setTimeout(() => irAlCatalogoPublico(), 60);
+  return false;
+}
+document.addEventListener('click', ev => {
+  const im = ev.target.closest && ev.target.closest('#cpMq img');
+  if (im && im.alt) irAMarcaPublico(ev, im.alt);
+});
+document.querySelectorAll('#cpMq img').forEach(i => { if (i.alt) i.title = 'Ver productos de ' + i.alt; });
 function marcasDeLaFila() { return [...new Set([...document.querySelectorAll('#cpMq img')].map(i => i.alt).filter(Boolean))]; }
 function normMarcaPublico(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
 function coincideMarcaPublico(p, m) { const n = normMarcaPublico(m); return !!n && (normMarcaPublico(p.marca) === n || normMarcaPublico(p.nombre).includes(n)); }
@@ -1671,7 +1764,7 @@ function renderCatalogoPublico(lista, whatsapp) {
     el.innerHTML = total
       ? '<div class="cp-empty"><div class="cp-masc-empty" id="cpMascVacio"></div><p>Ningún producto coincide con tu búsqueda.</p><button type="button" class="cp-clear" onclick="cpLimpiarFiltros()">Quitar filtros</button></div>'
       : '<div class="cp-empty"><div class="cp-masc-empty" id="cpMascVacio"></div><p>Todavía no hay productos publicados.</p></div>';
-    cpMascota(document.getElementById('cpMascVacio'), { modo: 'parado', auto: { saluda: 2600, parado: 6000 }, retraso: 700, alt: 'ADONAY' }, m => { window.__cpMascVacio = m; });
+    cpMascota(document.getElementById('cpMascVacio'), { modo: 'parado', auto: { saluda: 6000, parado: 20000 }, retraso: 2500, alt: 'ADONAY' }, m => { window.__cpMascVacio = m; });
     return;
   }
   el.innerHTML = '<div class="cp-grid">' + lista.map(p => itemHtmlPublico(p, whatsapp)).join('') + '</div>';
@@ -1761,7 +1854,7 @@ function itemHtmlPublico(p, whatsapp) {
       <div class="cp-thumb"${thumbClick}>${thumb}${badge}${corazon}${addBtn}</div>
       <div class="cp-body">
         <div class="cp-meta"><span class="cp-code">${e(p.code)}</span></div>
-        ${conMarca ? `<span class="cp-marca">${e(p.nombre)}</span>` : conCat ? `<span class="cp-cat">${e(p.categoria)}</span>` : ''}
+        ${conMarca ? `<a class="cp-marca" href="#" onclick="return irAMarcaPublico(event, ${toOnclickArg(p.marca)})" title="Ver todos los productos de ${e(p.marca)}">${e(p.nombre)}</a>` : conCat ? `<span class="cp-cat">${e(p.categoria)}</span>` : ''}
         <a class="cp-name" href="${e('?producto=' + encodeURIComponent(p.code))}" onclick="return abrirFichaEnlace(event, ${code})">${e(titulo)}</a>
         ${!conMarca && p.descripcion ? `<span class="cp-desc">${e(p.descripcion)}</span>` : ''}
         <div class="cp-foot">${askBtn}</div>
@@ -1896,7 +1989,8 @@ function fichaHtml(p) {
   const e = escapeHtmlPublico, code = toOnclickArg(p.code), nombreArg = toOnclickArg(p.nombre);
   const fotos = fotosPublicas(p);
   const conCat = !!p.categoria && p.categoria !== 'Sin categoría';
-  const conMarca = !!p.marca;
+  const marcaF = marcaDeProducto(p);
+  const conMarca = !!marcaF;
   const fecha = p.actualizadoEn ? fechaCortaPublico(p.actualizadoEn) : '';
   const hayWa = !!cpWhatsapp;
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1915,11 +2009,11 @@ function fichaHtml(p) {
 
   const spec = (icono, k, v) => `<div class="cpf-sp"><span class="cpf-sp-i">${icono}</span><div><small>${k}</small><b>${v}</b></div></div>`;
   const specs = [
-    conMarca ? spec(I.star, 'Marca', e(p.marca)) : '',
+    conMarca ? spec(I.star, 'Marca', e(marcaF)) : '',
     conCat ? spec(I.grid, 'Categoría', `<span class="cpf-cat">${e(p.categoria)}</span>`) : ''
   ].join('');
   const filas = [
-    conMarca ? ['Marca', e(p.marca)] : null,
+    conMarca ? ['Marca', `<a href="#" class="cpf-marca-l" onclick="return irAMarcaPublico(event, ${toOnclickArg(marcaF)})">${e(marcaF)}</a>`] : null,
     conCat ? ['Categoría', e(p.categoria)] : null,
     ['Código', e(p.code)],
     ['Disponibilidad', p.disponible ? 'Hay stock' : 'Agotado por ahora'],
@@ -1942,7 +2036,9 @@ function fichaHtml(p) {
       <span aria-hidden="true">${I.chev}</span><span class="cpf-crumb-now" aria-current="page">${e(p.nombre)}</span>
     </nav>`;
 
+  const logoM = marcaF && cpLogos[slugMarca(marcaF)] ? `<img src="${e(cpLogos[slugMarca(marcaF)])}" alt="">` : I.star;
   const pills = `<div class="cpf-pills">
+      ${conMarca ? `<a class="cpf-pill cpf-marca" href="#" onclick="return irAMarcaPublico(event, ${toOnclickArg(marcaF)})" title="Ver todos los productos de ${e(marcaF)}">${logoM}<span>Marca: <b>${e(marcaF)}</b> <em>· ver todos</em></span></a>` : ''}
       <span class="cpf-pill">${I.tag}Código: ${e(p.code)}</span>
       ${conCat ? `<span class="cpf-pill or">${I.grid}<span>Categoría: <span class="cpf-cat">${e(p.categoria)}</span></span></span>` : ''}
     </div>`;
@@ -2350,6 +2446,40 @@ document.addEventListener('click', e => {
   if (t) t.parentElement.classList.toggle('plegado');
 });
 
+</script>
+<script>
+function abrirPoliticaPublica() { const d = document.getElementById('cpPol'); if (!d) return; if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+function cerrarPoliticaPublica() { const d = document.getElementById('cpPol'); if (d && d.close) d.close(); else if (d) d.removeAttribute('open'); }
+document.getElementById('cpPol').addEventListener('click', ev => { if (ev.target === ev.currentTarget) cerrarPoliticaPublica(); });
+</script>
+<script>
+// ADONAY como guía: aparece abajo a la derecha (pantallas anchas), da consejos y se puede ocultar
+(function () {
+  const KEY = 'cp_guia_oculta', box = document.getElementById('cpGuia'), txt = document.getElementById('cpGuiaT'), bub = document.getElementById('cpGuiaB');
+  if (!box) return;
+  try { if (localStorage.getItem(KEY) === '1') return; } catch (e) {}
+  if (!window.matchMedia('(min-width: 900px)').matches) return;
+  const tips = [
+    '¡Hola! Soy <b>ADONAY</b>. Te ayudo a encontrar tu sonido.',
+    'Toca el <b>logo de una marca</b> y te muestro todos sus productos.',
+    'Con el botón <b>+</b> armas tu lista y la envías de una vez por WhatsApp.',
+    'Marca tus <b>favoritos</b> con el corazón para verlos después.',
+    '¿No encuentras algo? <b>Escríbenos</b> y te ayudamos.'
+  ];
+  let i = 0, m = null, timer = null;
+  function poner(n) { bub.classList.add('off'); setTimeout(() => { txt.innerHTML = tips[n]; bub.classList.remove('off'); }, 350); }
+  function sig() { i = (i + 1) % tips.length; poner(i); if (m && m.saluda) m.saluda(); }
+  window.cerrarGuiaPublica = function () {
+    clearInterval(timer); if (m) { try { m.destroy(); } catch (e) {} } box.classList.remove('on'); setTimeout(() => { box.hidden = true; }, 600);
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  };
+  setTimeout(() => {
+    box.hidden = false; txt.innerHTML = tips[0];
+    cpMascota(document.getElementById('cpGuiaM'), { modo: 'saluda', auto: { saluda: 7000, parado: 22000 }, interactivo: false, alt: 'ADONAY, tu guía' }, mm => { m = mm; });
+    requestAnimationFrame(() => box.classList.add('on'));
+    timer = setInterval(() => { if (!document.hidden) sig(); }, 12000);
+  }, 3500);
+})();
 </script>
 </body>
 </html>
